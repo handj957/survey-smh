@@ -1,11 +1,10 @@
-import {env} from 'cloudflare:workers';
+import {isAdmin} from '@/lib/access';
 import {and, eq, inArray} from 'drizzle-orm';
 import {getDb} from '@/db';
 import {responses} from '@/db/schema';
 
 export async function POST(req: Request) {
-  const key = (env as unknown as Record<string, string>).ADMIN_KEY;
-  if (!key || req.headers.get('authorization') !== `Bearer ${key}`) {
+  if (!await isAdmin(req)) {
     return Response.json({error:'관리자 암호를 확인해 주세요.'}, {status:401, headers:{'Cache-Control':'no-store'}});
   }
   if (req.headers.get('origin') !== new URL(req.url).origin) {

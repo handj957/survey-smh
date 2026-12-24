@@ -24,7 +24,7 @@ export default function QuestionEditor({role,name,questions,revision,count,admin
    let b:any;try{b=await r.json()}catch{throw new Error('서버 응답을 확인하지 못했습니다. 수정 내용은 화면에 남아 있습니다. 잠시 후 다시 시도해 주세요.')}
    if(!r.ok)throw Error(b.error||'저장하지 못했습니다.');
    if(!b.ok||!Array.isArray(b.questions)||typeof b.revision!=='string')throw new Error('저장 결과가 올바르지 않습니다. 새로고침하여 반영 여부를 확인해 주세요.');
-   const check=await fetch('/api/questions',{cache:'no-store'});
+   const check=await fetch('/api/questions',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+adminKey},body:JSON.stringify({role})});
    if(!check.ok)throw new Error('서버에 저장 요청은 완료됐지만 설문 반영 여부를 확인하지 못했습니다. 새로고침 후 확인해 주세요.');
    const latest:any=await check.json();
    if(latest.revisions?.[role]!==b.revision||!Array.isArray(latest.data?.[role]))throw new Error('저장 후 설문 반영 여부가 일치하지 않습니다. 새로고침 후 확인해 주세요.');

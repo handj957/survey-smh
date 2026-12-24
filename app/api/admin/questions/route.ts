@@ -1,9 +1,10 @@
 import {env} from 'cloudflare:workers';
+import {isAdmin} from '@/lib/access';
 import defaults from '@/lib/questions.json';
 type Role=keyof typeof defaults;
 export async function POST(req:Request){
- const e=env as unknown as {ADMIN_KEY?:string; DB:D1Database};
- if(!e.ADMIN_KEY||req.headers.get('authorization')!==`Bearer ${e.ADMIN_KEY}`)return Response.json({error:'관리자 암호를 확인해 주세요.'},{status:401});
+ const e=env as unknown as {DB:D1Database};
+ if(!await isAdmin(req))return Response.json({error:'관리자 암호를 확인해 주세요.'},{status:401});
  if(req.headers.get('origin')!==new URL(req.url).origin)return Response.json({error:'허용되지 않은 요청입니다.'},{status:403});
  try{
   const b:any=await req.json();const role=b.role as Role;const base=Object.hasOwn(defaults,role)?defaults[role]:null;
